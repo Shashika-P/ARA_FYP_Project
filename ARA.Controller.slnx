@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ARA.Application/ARA.Application.csproj" />
+  <Project Path="ARA.Domain/ARA.Domain.csproj" />
+  <Project Path="ARA.Infrastructure/ARA.Infrastructure.csproj" />
+  <Project Path="ARA.Worker/ARA.Worker.csproj" />
+</Solution>

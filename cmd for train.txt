@@ -1,0 +1,31 @@
+PS C:\Users\ASUS> kubectl port-forward svc/victim-service 5000:80
+Forwarding from 127.0.0.1:5000 -> 8080
+Forwarding from [::1]:5000 -> 8080
+
+PS C:\Users\ASUS>  kubectl port-forward svc/prometheus 9090:9090 -n istio-system
+Forwarding from 127.0.0.1:9090 -> 9090
+Forwarding from [::1]:9090 -> 9090
+
+PS C:\Users\ASUS\ARA_Project> dotnet run --project ARA.Worker
+Using launch settings from ARA.Worker\Properties\launchSettings.json...
+Building...
+
+PS C:\Users\ASUS\ARA_Project> k6 run load-test.js
+
+
+minikube start
+
+# 1. Go to your Victim project folder
+cd C:\Users\ASUS\ARA_Project\ARA.Victim
+
+# 2. Build the image again (just to be safe)
+docker build -t ara-victim:v1 .
+
+# 3. Load it into Minikube
+minikube image load ara-victim:v1
+
+# 4. Delete the broken pod (Kubernetes will automatically create a new fresh one)
+kubectl delete pod -l app=victim-service
+
+# 5. Watch it come back online
+kubectl get pods -w

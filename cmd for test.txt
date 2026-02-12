@@ -1,0 +1,47 @@
+kubectl port-forward svc/victim-service 5000:80
+kubectl port-forward svc/prometheus 9090:9090 -n istio-system
+kubectl port-forward svc/ara-ml-engine 8000:80
+cd ARA_Project
+dotnet run --project ARA.Worker
+cd ARA_Project
+k6 run load-test.js
+
+Baseline: k6 run load-test.js --out csv=evidence_baseline_stress.csv
+
+Global: k6 run load-test.js --out csv=evidence_global_stress.csv
+
+ARA: k6 run load-test.js --out csv=evidence_ara_stress.csv
+
+
+
+
+Experiment A: Baseline (The Crash)
+	Config: Set appsettings.json -> "Mode": "Baseline"
+
+	Worker: Run dotnet run --project ARA.Worker (Terminal 4)
+
+	Attack: Run k6 run load-test.js --out csv=evidence_baseline.csv (Terminal 5)
+
+	Result: System crashes. High error rate for everyone.
+
+Experiment B: Global (The Unfair Block)
+	Config: Set appsettings.json -> "Mode": "Global"
+
+	Worker: Restart dotnet run --project ARA.Worker
+
+	Note: It will check CPU via Prometheus but will not call the ML Engine.
+
+	Attack: Run k6 run load-test.js --out csv=evidence_global.csv
+
+	Result: CPU is safe (<80%), but Tenant-A (Innocent) gets 503 errors.
+
+Experiment C: ARA (The Smart Solution)
+	Config: Set appsettings.json -> "Mode": "ARA"
+
+	Worker: Restart dotnet run --project ARA.Worker
+
+	Note: Now it will call the ML Engine (Terminal 3).
+
+	Attack: Run k6 run load-test.js --out csv=evidence_ara.csv
+
+	Result: Tenant-B is blocked. Tenant-A is happy (200 OK).

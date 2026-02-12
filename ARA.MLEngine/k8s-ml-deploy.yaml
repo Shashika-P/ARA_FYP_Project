@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ara-ml-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ara-ml-engine
+  template:
+    metadata:
+      labels:
+        app: ara-ml-engine
+    spec:
+      containers:
+      - name: ara-ml-engine
+        image: ara-ml-engine:v1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ara-ml-engine
+spec:
+  selector:
+    app: ara-ml-engine
+  ports:
+  - port: 80
+    targetPort: 80

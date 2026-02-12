@@ -1,0 +1,6 @@
+@ARA.Victim_HostAddress = http://localhost:5169
+
+GET {{ARA.Victim_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

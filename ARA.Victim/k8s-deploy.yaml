@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-service
+  labels:
+    app: victim-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victim-service
+  template:
+    metadata:
+      labels:
+        app: victim-service
+        # This label tells Istio: "Inject the sidecar proxy here!"
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: victim-service
+        image: ara-victim:v1
+        imagePullPolicy: Never # Use the local image we just loaded
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victim-service
+  labels:
+    app: victim-service
+spec:
+  selector:
+    app: victim-service
+  ports:
+  - port: 80
+    targetPort: 8080
