@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victim-service
+  template:
+    metadata:
+      labels:
+        app: victim-service
+    spec:
+      containers:
+      - name: victim-service
+        image: ara-victim:latest
+        imagePullPolicy: Never
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victim-service
+spec:
+  selector:
+    app: victim-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ara-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ara-worker
+  template:
+    metadata:
+      labels:
+        app: ara-worker
+    spec:
+      containers:
+      - name: ara-worker
+        image: ara-worker:latest
+        imagePullPolicy: Never
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"

@@ -2,9 +2,6 @@ using ARA.Application.UseCases;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace ARA.Worker
 {
@@ -30,16 +27,9 @@ namespace ARA.Worker
                     using (var scope = _serviceProvider.CreateScope())
                     {
                         var handler = scope.ServiceProvider.GetRequiredService<IsolateTenantHandler>();
-
-                        // CORRECTED: Tenant IDs must match K6 script exactly
-                        // K6 uses "tenant_A" not "tenant-A"
-                        string[] monitoredTenants = { 
-                            "tenant_A", 
-                            "tenant_B", 
-                            "tenant_C", 
-                            "tenant_D", 
-                            "tenant_E" 
-                        };
+                        
+                        // FIXED: Match K6 tenant IDs exactly (tenant_A not tenant-A)
+                        string[] monitoredTenants = { "tenant_A", "tenant_B", "tenant_C", "tenant_D", "tenant_E" };
 
                         foreach (var tenant in monitoredTenants)
                         {
@@ -52,7 +42,6 @@ namespace ARA.Worker
                     _logger.LogError(ex, "Error occurred in Control Loop.");
                 }
 
-                // Poll every 5 seconds
                 await Task.Delay(5000, stoppingToken);
             }
         }

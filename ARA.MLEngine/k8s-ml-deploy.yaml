@@ -17,7 +17,14 @@ spec:
         image: ara-ml-engine:v1
         imagePullPolicy: Never
         ports:
-        - containerPort: 80
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service
@@ -28,4 +35,4 @@ spec:
     app: ara-ml-engine
   ports:
   - port: 80
-    targetPort: 80
+    targetPort: 8000

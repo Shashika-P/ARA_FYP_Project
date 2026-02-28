@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-service
+  labels:
+    app: victim-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victim-service
+  template:
+    metadata:
+      labels:
+        app: victim-service
+    spec:
+      containers:
+      - name: victim-service
+        image: ara-victim:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victim-service
+  labels:
+    app: victim-service
+spec:
+  selector:
+    app: victim-service
+  ports:
+  - port: 80
+    targetPort: 8080

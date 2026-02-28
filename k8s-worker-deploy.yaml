@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ara-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ara-worker
+  template:
+    metadata:
+      labels:
+        app: ara-worker
+    spec:
+      containers:
+      - name: ara-worker
+        image: ara-worker:latest
+        imagePullPolicy: Never
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
